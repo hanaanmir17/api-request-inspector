@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>API Request Inspector</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">&#9889;</span>
+        <span class="brand-name">API Request Inspector</span>
+      </div>
+      <div class="env-controls">
+        <label for="env-select" class="env-label">Environment</label>
+        <select id="env-select">
+          <option value="">No environment</option>
+        </select>
+        <button id="btn-manage-env" class="btn btn-ghost" type="button">Manage</button>
+      </div>
+    </header>
+
+    <div class="body-layout">
+      <aside class="sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-panel="history">History</button>
+          <button class="sidebar-tab" data-panel="collections">Collections</button>
+        </div>
+
+        <div class="sidebar-panel active" id="panel-history">
+          <div class="sidebar-panel-actions">
+            <button id="btn-clear-history" class="btn btn-ghost btn-small" type="button">Clear all</button>
+          </div>
+          <ul id="history-list" class="item-list"></ul>
+          <p class="empty-hint" id="history-empty">No requests sent yet.</p>
+        </div>
+
+        <div class="sidebar-panel" id="panel-collections">
+          <div class="sidebar-panel-actions">
+            <input id="new-collection-name" type="text" placeholder="New collection name" />
+            <button id="btn-add-collection" class="btn btn-primary btn-small" type="button">Add</button>
+          </div>
+          <div id="collections-list"></div>
+          <p class="empty-hint" id="collections-empty">No collections yet.</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="request-builder">
+          <div class="request-line">
+            <select id="method-select">
+              <option>GET</option>
+              <option>POST</option>
+              <option>PUT</option>
+              <option>PATCH</option>
+              <option>DELETE</option>
+              <option>HEAD</option>
+            </select>
+            <input id="url-input" type="text" placeholder="https://api.example.com/resource or {{base_url}}/resource" />
+            <button id="btn-send" class="btn btn-primary" type="button">Send</button>
+            <button id="btn-save-request" class="btn btn-ghost" type="button">Save</button>
+          </div>
+
+          <nav class="tabs" id="request-tabs">
+            <button class="tab active" data-tab="params">Params</button>
+            <button class="tab" data-tab="headers">Headers</button>
+            <button class="tab" data-tab="body">Body</button>
+          </nav>
+
+          <div class="tab-panel active" data-tab-panel="params">
+            <div class="kv-editor" id="params-editor"></div>
+            <button class="btn btn-ghost btn-small" id="btn-add-param" type="button">+ Add param</button>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="headers">
+            <div class="kv-editor" id="headers-editor"></div>
+            <button class="btn btn-ghost btn-small" id="btn-add-header" type="button">+ Add header</button>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="body">
+            <div class="body-type-row">
+              <label><input type="radio" name="body-type" value="none" checked /> None</label>
+              <label><input type="radio" name="body-type" value="json" /> Raw JSON</label>
+              <label><input type="radio" name="body-type" value="form" /> Form (urlencoded)</label>
+            </div>
+
+            <div class="body-mode-panel" id="body-mode-json" hidden>
+              <div class="body-json-toolbar">
+                <button class="btn btn-ghost btn-small" id="btn-format-json" type="button">Format JSON</button>
+                <span class="json-status" id="json-status"></span>
+              </div>
+              <textarea id="body-json" spellcheck="false" placeholder="{\n  &quot;key&quot;: &quot;value&quot;\n}"></textarea>
+            </div>
+
+            <div class="body-mode-panel" id="body-mode-form" hidden>
+              <div class="kv-editor" id="form-editor"></div>
+              <button class="btn btn-ghost btn-small" id="btn-add-form-field" type="button">+ Add field</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="response-viewer">
+          <div class="response-status-bar" id="response-status-bar">
+            <span class="placeholder-text">Send a request to see the response here.</span>
+          </div>
+
+          <nav class="tabs" id="response-tabs" hidden>
+            <button class="tab active" data-tab="resp-body">Body</button>
+            <button class="tab" data-tab="resp-headers">Headers</button>
+          </nav>
+
+          <div class="tab-panel active" data-tab-panel="resp-body">
+            <pre id="response-body" class="response-body"></pre>
+          </div>
+          <div class="tab-panel" data-tab-panel="resp-headers">
+            <table class="headers-table" id="response-headers-table">
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="env-modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Environments</h2>
+        <button class="btn btn-ghost btn-small" id="btn-close-env-modal" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="env-modal-columns">
+          <div class="env-modal-list-col">
+            <div class="sidebar-panel-actions">
+              <input id="new-env-name" type="text" placeholder="New environment name" />
+              <button id="btn-add-env" class="btn btn-primary btn-small" type="button">Add</button>
+            </div>
+            <ul id="env-list" class="item-list"></ul>
+          </div>
+          <div class="env-modal-vars-col">
+            <h3 id="env-vars-heading">Select an environment</h3>
+            <div class="kv-editor" id="env-vars-editor"></div>
+            <button class="btn btn-ghost btn-small" id="btn-add-env-var" type="button">+ Add variable</button>
+            <p class="hint-text">Use variables anywhere in the URL, headers, or body as <code>{{name}}</code>. Unresolved variables are left in place so you can spot typos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="save-modal-overlay" hidden>
+    <div class="modal modal-narrow">
+      <div class="modal-header">
+        <h2>Save Request</h2>
+        <button class="btn btn-ghost btn-small" id="btn-close-save-modal" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="save-request-name">Request name</label>
+        <input id="save-request-name" type="text" placeholder="e.g. Get user profile" />
+        <label class="field-label" for="save-collection-select">Collection</label>
+        <select id="save-collection-select"></select>
+        <p class="hint-text" id="save-no-collections-hint" hidden>No collections yet. Enter a name below to create one.</p>
+        <input id="save-new-collection-name" type="text" placeholder="New collection name" hidden />
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btn-confirm-save" type="button">Save Request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/env.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

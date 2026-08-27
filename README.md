@@ -1,6 +1,7 @@
 # API Request Inspector
 
 [![Portfolio Projects](https://img.shields.io/badge/Portfolio-Projects-2088FF?style=flat-square&logo=github&logoColor=white)](https://github.com/users/hanaanmir17/projects/2)
+[![CI](https://github.com/hanaanmir17/api-request-inspector/actions/workflows/ci.yml/badge.svg)](https://github.com/hanaanmir17/api-request-inspector/actions/workflows/ci.yml)
 
 A lightweight, Postman-style HTTP client that runs entirely in the browser. Build a request, send it for real using the native `fetch` API, and inspect the actual status code, timing, headers, and body that come back — no backend, no build step, no framework.
 

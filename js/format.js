@@ -101,6 +101,21 @@ function buildQueryString(paramsObj) {
 }
 
 /**
+ * Decode the name part of a raw "name=value" query string pair. Returns the
+ * raw name if it is not valid percent-encoding.
+ * @param {string} pair
+ * @returns {string}
+ */
+function queryParamName(pair) {
+  var name = pair.split('=')[0].replace(/\+/g, ' ');
+  try {
+    return decodeURIComponent(name);
+  } catch (e) {
+    return name;
+  }
+}
+
+/**
  * Attach/merge query params onto a base URL, replacing any params with the
  * same key already present in the URL's own query string.
  * @param {string} baseUrl
@@ -118,8 +133,13 @@ function applyQueryParams(baseUrl, paramsObj) {
     hash = baseUrl.slice(hashIndex);
     urlNoHash = baseUrl.slice(0, hashIndex);
   }
-  var separator = urlNoHash.indexOf('?') === -1 ? '?' : '&';
-  return urlNoHash + separator + extra + hash;
+  var queryIndex = urlNoHash.indexOf('?');
+  if (queryIndex === -1) return urlNoHash + '?' + extra + hash;
+
+  var kept = urlNoHash.slice(queryIndex + 1).split('&').filter(function (pair) {
+    return pair && !Object.prototype.hasOwnProperty.call(paramsObj, queryParamName(pair));
+  });
+  return urlNoHash.slice(0, queryIndex) + '?' + kept.concat(extra).join('&') + hash;
 }
 
 /**

@@ -90,6 +90,16 @@ test('applyQueryParams appends params to a URL that already has a query string',
   assert.equal(url, 'https://api.test/items?sort=asc&id=5');
 });
 
+test('applyQueryParams replaces a param that is already in the URL', () => {
+  const url = Format.applyQueryParams('https://api.test/items?page=1&sort=asc&page=2#top', { page: '3' });
+  assert.equal(url, 'https://api.test/items?sort=asc&page=3#top');
+});
+
+test('applyQueryParams matches encoded names and leaves other params as written', () => {
+  const url = Format.applyQueryParams('https://api.test/items?first%20name=a&q=x%2By&flag&bad=%E0%A4%A', { 'first name': 'b' });
+  assert.equal(url, 'https://api.test/items?q=x%2By&flag&bad=%E0%A4%A&first%20name=b');
+});
+
 test('applyQueryParams returns the original URL unchanged when there are no params', () => {
   assert.equal(Format.applyQueryParams('https://api.test/items', {}), 'https://api.test/items');
 });
